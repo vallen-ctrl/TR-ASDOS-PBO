@@ -3,6 +3,11 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
 package View;
+import Controller.KendaraanControler;
+import Model.interfaces.kendaraanInterface;
+import java.math.BigDecimal;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
 
 /**
  *
@@ -15,8 +20,206 @@ public class KelolaKendaraan extends javax.swing.JFrame {
     /**
      * Creates new form KelolaKendaraan
      */
+    private final KendaraanControler controller = new KendaraanControler();
+    private kendaraanInterface kendaraanHapus = null;
+
     public KelolaKendaraan() {
         initComponents();
+        pasangAksi();
+        muatTabel();
+    }
+
+    private void pasangAksi() {
+        inputtxtIdKendaraan.setEditable(false);   // id otomatis dari database
+        replaceEditIdKendaraan.setEditable(false);
+
+        inputdropboxreadJenisKendaraan.addActionListener(e -> muatTabel());
+        jTabbedPane1.addChangeListener(e -> {
+            if (jTabbedPane1.getSelectedIndex() == 1) muatTabel();
+        });
+
+        inputtxteditPlatNomor.addActionListener(e -> cariUntukEdit()); // Enter
+        jButton4.addActionListener(e -> prosesUbah());
+        jButton5.addActionListener(e -> bersihkanEdit());
+
+        inputtxtHapusPlatNomor.addActionListener(e -> cariUntukHapus()); // Enter
+        jButton6.addActionListener(e -> prosesHapus());
+        jButton7.addActionListener(e -> bersihkanHapus());
+    }
+
+    private void tampilError(Exception e) {
+        String pesan = (e instanceof java.sql.SQLException)
+                ? "Kesalahan database: " + e.getMessage() : e.getMessage();
+        JOptionPane.showMessageDialog(this, pesan, "Gagal", JOptionPane.ERROR_MESSAGE);
+    }
+
+    private BigDecimal keDesimal(String teks, String nama) {
+        try {
+            return new BigDecimal(teks.trim());
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException(nama + " harus berupa angka");
+        }
+    }
+
+    private Integer keBulat(String teks, String nama) {
+        try {
+            return Integer.valueOf(teks.trim());
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException(nama + " harus berupa angka bulat");
+        }
+    }
+
+    // ===== LIHAT =====
+    private void muatTabel() {
+        DefaultTableModel tm = new DefaultTableModel(
+                new String[]{"Id Kendaraan", "Plat Nomor", "Brand", "Tipe", "Tahun",
+                    "Warna", "Harga Sewa", "Persenan Denda", "Status"}, 0) {
+            @Override
+            public boolean isCellEditable(int row, int col) {
+                return false;
+            }
+        };
+        try {
+            String filter = inputdropboxreadJenisKendaraan.getSelectedIndex() <= 0 ? null
+                    : String.valueOf(inputdropboxreadJenisKendaraan.getSelectedItem());
+            for (kendaraanInterface k : controller.semua()) {
+                if (filter != null && !filter.equalsIgnoreCase(k.jenis)) continue;
+                tm.addRow(new Object[]{k.id_kendaraan, k.plat_nomor, k.merek, k.model,
+                    k.Year, k.warna, k.Harga_sewa, k.Harga_denda_telat, k.status});
+            }
+        } catch (Exception e) {
+            tampilError(e);
+        }
+        jTable1.setModel(tm);
+    }
+
+    // ===== EDIT =====
+    private void cariUntukEdit() {
+        try {
+            kendaraanInterface k = controller.cariByPlat(inputtxteditPlatNomor.getText());
+            if (k == null) {
+                JOptionPane.showMessageDialog(this, "Kendaraan dengan plat itu tidak ditemukan");
+                return;
+            }
+            replaceEditIdKendaraan.setText(String.valueOf(k.id_kendaraan));
+            replaceEditJenisKendaraan.setText(k.jenis);
+            replaceEditBrand.setText(k.merek);
+            replaceEditTipe.setText(k.model);
+            replaceEditTahun.setText(String.valueOf(k.Year));
+            replacEditWarna.setText(k.warna);
+            replaceEditHargaSewa.setText(k.Harga_sewa.toPlainString());
+            replaceEditPersenanDenda.setText(k.Harga_denda_telat.toPlainString());
+            replaceEditPlatNomorBaru.setText(k.plat_nomor);
+        } catch (Exception e) {
+            tampilError(e);
+        }
+    }
+
+    private void prosesUbah() {
+        try {
+            if (replaceEditIdKendaraan.getText().isBlank()) {
+                throw new IllegalArgumentException(
+                        "Cari kendaraan dulu: isi plat nomor lalu tekan Enter");
+            }
+            int id = Integer.parseInt(replaceEditIdKendaraan.getText().trim());
+            kendaraanInterface lama = controller.cariById(id);
+            if (lama == null) {
+                throw new IllegalArgumentException("Kendaraan tidak ditemukan");
+            }
+            String jenis = replaceEditJenisKendaraan.getText().trim().toLowerCase();
+            if (!jenis.equals("mobil") && !jenis.equals("motor")) {
+                throw new IllegalArgumentException("Jenis harus 'mobil' atau 'motor'");
+            }
+            String plat = replaceEditPlatNomorBaru.getText().trim();
+            if (plat.isEmpty()) plat = inputtxteditPlatNomor.getText();
+
+            kendaraanInterface k = new kendaraanInterface(
+                    id, plat, jenis,
+                    replaceEditBrand.getText(),
+                    replaceEditTipe.getText(),
+                    keBulat(replaceEditTahun.getText(), "Tahun"),
+                    replacEditWarna.getText(),
+                    keDesimal(replaceEditHargaSewa.getText(), "Harga sewa"),
+                    keDesimal(replaceEditPersenanDenda.getText(), "Persenan denda"),
+                    lama.status, null);
+
+            controller.ubah(id, k);
+            JOptionPane.showMessageDialog(this, "Data kendaraan berhasil diubah");
+            bersihkanEdit();
+            muatTabel();
+        } catch (Exception e) {
+            tampilError(e);
+        }
+    }
+
+    private void bersihkanEdit() {
+        inputtxteditPlatNomor.setText("");
+        replaceEditIdKendaraan.setText("");
+        replaceEditJenisKendaraan.setText("");
+        replaceEditBrand.setText("");
+        replaceEditTipe.setText("");
+        replaceEditTahun.setText("");
+        replacEditWarna.setText("");
+        replaceEditHargaSewa.setText("");
+        replaceEditPersenanDenda.setText("");
+        replaceEditPlatNomorBaru.setText("");
+    }
+
+    // ===== HAPUS =====
+    private void cariUntukHapus() {
+        try {
+            kendaraanInterface k = controller.cariByPlat(inputtxtHapusPlatNomor.getText());
+            if (k == null) {
+                JOptionPane.showMessageDialog(this, "Kendaraan dengan plat itu tidak ditemukan");
+                return;
+            }
+            kendaraanHapus = k;
+            replaceHapusIdKendaraan.setText(String.valueOf(k.id_kendaraan));
+            replaceHapusJenisKendaraan.setText(k.jenis);
+            replaceHapusBrand.setText(k.merek);
+            replaceHapusTipe.setText(k.model);
+            replaceHapusTahun.setText(String.valueOf(k.Year));
+            replaceHapusWarna.setText(k.warna);
+            replaceHapusHargaSewa.setText(k.Harga_sewa.toPlainString());
+            replaceHapusPersenanDenda.setText(k.Harga_denda_telat.toPlainString());
+            replaceHapusStatus.setText(k.status);
+        } catch (Exception e) {
+            tampilError(e);
+        }
+    }
+
+    private void prosesHapus() {
+        if (kendaraanHapus == null) {
+            JOptionPane.showMessageDialog(this,
+                    "Cari kendaraan dulu: isi plat nomor lalu tekan Enter");
+            return;
+        }
+        int pilih = JOptionPane.showConfirmDialog(this,
+                "Hapus kendaraan " + kendaraanHapus.plat_nomor + "?",
+                "Konfirmasi", JOptionPane.YES_NO_OPTION);
+        if (pilih != JOptionPane.YES_OPTION) return;
+        try {
+            controller.hapus(kendaraanHapus.id_kendaraan);
+            JOptionPane.showMessageDialog(this, "Kendaraan berhasil dihapus");
+            bersihkanHapus();
+            muatTabel();
+        } catch (Exception e) {
+            tampilError(e);
+        }
+    }
+
+    private void bersihkanHapus() {
+        kendaraanHapus = null;
+        inputtxtHapusPlatNomor.setText("");
+        replaceHapusIdKendaraan.setText("");
+        replaceHapusJenisKendaraan.setText("");
+        replaceHapusBrand.setText("");
+        replaceHapusTipe.setText("");
+        replaceHapusTahun.setText("");
+        replaceHapusWarna.setText("");
+        replaceHapusHargaSewa.setText("");
+        replaceHapusPersenanDenda.setText("");
+        replaceHapusStatus.setText("");
     }
 
     /**
@@ -137,6 +340,7 @@ public class KelolaKendaraan extends javax.swing.JFrame {
         jButton1.setBackground(new java.awt.Color(255, 255, 255));
         jButton1.setForeground(new java.awt.Color(0, 0, 0));
         jButton1.setText("Kembali");
+        jButton1.addActionListener(this::jButton1ActionPerformed);
 
         jPanel1.setBackground(new java.awt.Color(255, 255, 255));
         jPanel1.setBorder(javax.swing.BorderFactory.createBevelBorder(javax.swing.border.BevelBorder.RAISED));
@@ -196,32 +400,24 @@ public class KelolaKendaraan extends javax.swing.JFrame {
         jButton3.setText("Clear");
         jButton3.addActionListener(this::jButton3ActionPerformed);
 
-        jLabel17.setBackground(null);
         jLabel17.setForeground(new java.awt.Color(0, 0, 0));
         jLabel17.setText("Warna");
 
-        jLabel19.setBackground(null);
         jLabel19.setForeground(new java.awt.Color(0, 0, 0));
         jLabel19.setText("Harga Sewa");
 
-        jLabel20.setBackground(null);
         jLabel20.setForeground(new java.awt.Color(0, 0, 0));
         jLabel20.setText("Persenan Denda");
 
-        jLabel21.setBackground(null);
         jLabel21.setForeground(new java.awt.Color(0, 0, 0));
         jLabel21.setText("Status");
 
-        inputtxtWarna.setBackground(null);
         inputtxtWarna.setForeground(new java.awt.Color(0, 0, 0));
 
-        inputtxtHargaSewa.setBackground(null);
         inputtxtHargaSewa.setForeground(new java.awt.Color(0, 0, 0));
 
-        inputtxtPersenanDenda.setBackground(null);
         inputtxtPersenanDenda.setForeground(new java.awt.Color(0, 0, 0));
 
-        inputtxtStatus.setBackground(null);
         inputtxtStatus.setForeground(new java.awt.Color(0, 0, 0));
 
         jLabel22.setBackground(new java.awt.Color(255, 255, 255));
@@ -239,7 +435,6 @@ public class KelolaKendaraan extends javax.swing.JFrame {
                 .addGap(14, 14, 14)
                 .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
                     .addGroup(jPanel4Layout.createSequentialGroup()
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addComponent(jButton2)
                         .addGap(31, 31, 31)
                         .addComponent(jButton3, javax.swing.GroupLayout.PREFERRED_SIZE, 99, javax.swing.GroupLayout.PREFERRED_SIZE))
@@ -818,7 +1013,7 @@ public class KelolaKendaraan extends javax.swing.JFrame {
         jPanel1Layout.setHorizontalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
-                .addComponent(jTabbedPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 1088, Short.MAX_VALUE)
+                .addComponent(jTabbedPane1)
                 .addContainerGap())
         );
         jPanel1Layout.setVerticalGroup(
@@ -870,16 +1065,53 @@ public class KelolaKendaraan extends javax.swing.JFrame {
 
     private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
         // TODO add your handling code here:
-        this.inputtxtIdKendaraan.setText("");
-        this.inputtxtBrand.setText("");
-        this.inputtxtTipe.setText("");
-        this.inputtxtTahun.setText("");
+        inputtxtIdKendaraan.setText("");
+        inputtxtPlatNomor.setText("");
+        inputtxtBrand.setText("");
+        inputtxtTipe.setText("");
+        inputtxtTahun.setText("");
+        inputtxtWarna.setText("");
+        inputtxtHargaSewa.setText("");
+        inputtxtPersenanDenda.setText("");
+        inputtxtStatus.setText("");
+        inputdropboxtambahJenisKendaraan.setSelectedIndex(0);
     }//GEN-LAST:event_jButton3ActionPerformed
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jButton2ActionPerformed
+        //GEN-FIRST:event_jButton2ActionPerformed
+          try {
+            int idx = inputdropboxtambahJenisKendaraan.getSelectedIndex();
+            String jenis = String.valueOf(
+                    inputdropboxtambahJenisKendaraan.getSelectedItem()).trim();
+            if (idx == 0 || jenis.isEmpty()) {
+                throw new IllegalArgumentException("Pilih jenis kendaraan dulu");
+            }
+            String status = inputtxtStatus.getText().trim();
+            if (status.isEmpty()) status = "tersedia";
 
+            kendaraanInterface k = new kendaraanInterface(
+                    0,
+                    inputtxtPlatNomor.getText(),
+                    jenis.toLowerCase(),
+                    inputtxtBrand.getText(),
+                    inputtxtTipe.getText(),
+                    keBulat(inputtxtTahun.getText(), "Tahun"),
+                    inputtxtWarna.getText(),
+                    keDesimal(inputtxtHargaSewa.getText(), "Harga sewa"),
+                    keDesimal(inputtxtPersenanDenda.getText(), "Persenan denda"),
+                    status, null);
+
+            controller.tambah(k);
+            JOptionPane.showMessageDialog(this, "Kendaraan berhasil ditambahkan");
+            jButton3ActionPerformed(null);
+            muatTabel();
+        } catch (Exception e) {
+            tampilError(e);
+        }
+    }//GEN-LAST:event_jButton2ActionPerformed
+    //GEN-LAST:event_jButton2ActionPerformed
+    
     private void inputtxtIdKendaraanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_inputtxtIdKendaraanActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_inputtxtIdKendaraanActionPerformed
@@ -887,6 +1119,11 @@ public class KelolaKendaraan extends javax.swing.JFrame {
     private void inputdropboxtambahJenisKendaraanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_inputdropboxtambahJenisKendaraanActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_inputdropboxtambahJenisKendaraanActionPerformed
+
+    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
+        // TODO add your handling code here:
+        dispose();
+    }//GEN-LAST:event_jButton1ActionPerformed
 
     /**
      * @param args the command line arguments
