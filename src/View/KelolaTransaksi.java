@@ -1088,12 +1088,6 @@ public class KelolaTransaksi extends javax.swing.JFrame {
     }
 
     private void kembaliKeDashboard() {
-        try {
-            new DashboardKasir().setVisible(true);
-        } catch (RuntimeException ex) {
-            tampilkanError("Tidak dapat membuka DashboardKasir", ex);
-            return;
-        }
         dispose();
     }
     private LocalDate toLocalDate(Date date) {
