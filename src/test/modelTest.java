@@ -11,6 +11,7 @@ import java.util.InputMismatchException;
 import java.util.List;
 import java.util.Scanner;
 import utils.Format;
+import utils.PasswordUtil;
 
 public class modelTest {
 
@@ -142,8 +143,7 @@ public class modelTest {
             String username = bacaText("Username     : ");
             String password = bacaText("Password     : ");
             boolean aktif = bacaBoolean("Status aktif (1=aktif, 0=nonaktif): ");
-
-            boolean ok = adminModel.tambahAdmin(nama, username, password, aktif);
+            boolean ok = adminModel.tambahAdmin(nama, username, utils.PasswordUtil.hash(password) , aktif);
             System.out.println(ok ? "Admin berhasil ditambahkan." : "Admin gagal ditambahkan.");
         } catch (InputMismatchException e) {
             System.out.println("Validasi gagal: " + e.getMessage());

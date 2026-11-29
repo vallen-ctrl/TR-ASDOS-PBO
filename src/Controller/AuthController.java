@@ -39,9 +39,9 @@ public class AuthController {
         } catch (SQLException | IOException | ClassNotFoundException e) {
             throw new LoginException("Tidak bisa terhubung ke database: " + e.getMessage());
         }
-
         // Pesan sama untuk "username tidak ada" dan "password salah",
         // supaya orang tidak bisa menebak username mana yang terdaftar.
+        System.out.println("PASSWORD ->" +k.passwordHash);
         if (k == null || !PasswordUtil.verify(password, k.passwordHash)) {
             throw new LoginException("Username atau password salah");
         }
