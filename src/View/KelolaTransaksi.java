@@ -100,7 +100,6 @@ public class KelolaTransaksi extends javax.swing.JFrame {
         jTabbedPane1 = new javax.swing.JTabbedPane();
         jPanel2 = new javax.swing.JPanel();
         jPanel5 = new javax.swing.JPanel();
-        btnBatalBooking = new javax.swing.JToggleButton();
         btnProsesBooking = new javax.swing.JToggleButton();
         jLabel7 = new javax.swing.JLabel();
         txtJenis = new javax.swing.JComboBox<>();
@@ -125,7 +124,6 @@ public class KelolaTransaksi extends javax.swing.JFrame {
         jLabel9 = new javax.swing.JLabel();
         txtTglbalik = new javax.swing.JSpinner();
         jLabel15 = new javax.swing.JLabel();
-        jButton1 = new javax.swing.JButton();
         jPanel3 = new javax.swing.JPanel();
         jPanel11 = new javax.swing.JPanel();
         jLabel10 = new javax.swing.JLabel();
@@ -177,12 +175,6 @@ public class KelolaTransaksi extends javax.swing.JFrame {
         jPanel5.setBackground(new java.awt.Color(255, 255, 255));
         jPanel5.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(153, 153, 153)));
         jPanel5.setForeground(new java.awt.Color(0, 0, 0));
-
-        btnBatalBooking.setBackground(new java.awt.Color(204, 0, 51));
-        btnBatalBooking.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
-        btnBatalBooking.setForeground(new java.awt.Color(255, 255, 255));
-        btnBatalBooking.setText("Batal");
-        btnBatalBooking.addActionListener(this::btnBatalBookingActionPerformed);
 
         btnProsesBooking.setBackground(new java.awt.Color(0, 153, 51));
         btnProsesBooking.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
@@ -236,8 +228,6 @@ public class KelolaTransaksi extends javax.swing.JFrame {
             jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel5Layout.createSequentialGroup()
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(btnBatalBooking, javax.swing.GroupLayout.PREFERRED_SIZE, 162, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(61, 61, 61)
                 .addComponent(btnProsesBooking, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(43, 43, 43))
             .addGroup(jPanel5Layout.createSequentialGroup()
@@ -301,9 +291,7 @@ public class KelolaTransaksi extends javax.swing.JFrame {
                         .addGap(44, 191, Short.MAX_VALUE))
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel5Layout.createSequentialGroup()
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addGroup(jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(btnProsesBooking, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(btnBatalBooking, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addComponent(btnProsesBooking, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(21, 21, 21))))
         );
 
@@ -366,12 +354,6 @@ public class KelolaTransaksi extends javax.swing.JFrame {
         jLabel15.setForeground(new java.awt.Color(0, 0, 0));
         jLabel15.setText("Masukkan Kode Transaksi");
 
-        jButton1.setBackground(new java.awt.Color(153, 0, 0));
-        jButton1.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
-        jButton1.setForeground(new java.awt.Color(255, 255, 255));
-        jButton1.setText("Batal");
-        jButton1.addActionListener(this::jButton1ActionPerformed);
-
         javax.swing.GroupLayout jPanel9Layout = new javax.swing.GroupLayout(jPanel9);
         jPanel9.setLayout(jPanel9Layout);
         jPanel9Layout.setHorizontalGroup(
@@ -380,8 +362,7 @@ public class KelolaTransaksi extends javax.swing.JFrame {
                 .addGap(29, 29, 29)
                 .addGroup(jPanel9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(jPanel9Layout.createSequentialGroup()
-                        .addComponent(jButton1, javax.swing.GroupLayout.PREFERRED_SIZE, 94, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(18, 18, Short.MAX_VALUE)
+                        .addGap(0, 0, Short.MAX_VALUE)
                         .addComponent(btnProsesPengambilan)
                         .addGap(51, 51, 51))
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel9Layout.createSequentialGroup()
@@ -422,9 +403,7 @@ public class KelolaTransaksi extends javax.swing.JFrame {
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(txtKondisiAwal, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 89, Short.MAX_VALUE)
-                .addGroup(jPanel9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(btnProsesPengambilan)
-                    .addComponent(jButton1))
+                .addComponent(btnProsesPengambilan)
                 .addGap(40, 40, 40))
         );
 
@@ -607,8 +586,7 @@ public class KelolaTransaksi extends javax.swing.JFrame {
                         .addGap(18, 18, 18)
                         .addGroup(jPanel11Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(jLabel18, javax.swing.GroupLayout.Alignment.TRAILING)
-                            .addGroup(jPanel11Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                                .addComponent(jLabel19))))
+                            .addComponent(jLabel19)))
                     .addComponent(jLabel23, javax.swing.GroupLayout.Alignment.TRAILING))
                 .addGroup(jPanel11Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(jPanel11Layout.createSequentialGroup()
@@ -822,12 +800,12 @@ public class KelolaTransaksi extends javax.swing.JFrame {
 
         jLabel20.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
         jLabel20.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel20.setText("RENTAL GAS");
+        jLabel20.setText("Rental Kendaraan");
 
         btnLogout2.setBackground(new java.awt.Color(255, 255, 255));
         btnLogout2.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
         btnLogout2.setForeground(new java.awt.Color(0, 102, 51));
-        btnLogout2.setText("LOG OUT");
+        btnLogout2.setText("Kembali");
         btnLogout2.addActionListener(this::btnLogout2ActionPerformed);
 
         javax.swing.GroupLayout jPanel8Layout = new javax.swing.GroupLayout(jPanel8);
@@ -861,7 +839,7 @@ public class KelolaTransaksi extends javax.swing.JFrame {
             .addGroup(layout.createSequentialGroup()
                 .addContainerGap()
                 .addComponent(jPanel10, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addContainerGap(42, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -877,16 +855,8 @@ public class KelolaTransaksi extends javax.swing.JFrame {
 
     private void btnLogout2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLogout2ActionPerformed
         // TODO add your handling code here:
-        int pilih = JOptionPane.showConfirmDialog(this,
-                "Yakin ingin log out?", "Konfirmasi", JOptionPane.YES_NO_OPTION);
-        if (pilih == JOptionPane.YES_OPTION) {
-            dispose();
-        }
-    }//GEN-LAST:event_btnLogout2ActionPerformed
-
-    private void btnBatalBookingActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBatalBookingActionPerformed
         kembaliKeDashboard();
-    }//GEN-LAST:event_btnBatalBookingActionPerformed
+    }//GEN-LAST:event_btnLogout2ActionPerformed
 
     private void btnProsesBookingActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnProsesBookingActionPerformed
         PelangganOption pelanggan = (PelangganOption) txtNama.getSelectedItem();
@@ -1015,10 +985,6 @@ public class KelolaTransaksi extends javax.swing.JFrame {
     tampilkanError("Gagal memproses pengambilan", ex);
 }
     }//GEN-LAST:event_btnProsesPengambilanActionPerformed
-
-    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-        kembaliKeDashboard();
-    }//GEN-LAST:event_jButton1ActionPerformed
 
     private void txtKodetransaksiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtKodetransaksiActionPerformed
        String kode = txtKodetransaksi.getText().trim();
@@ -1502,7 +1468,6 @@ public class KelolaTransaksi extends javax.swing.JFrame {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JTable TabRiwayat;
-    private javax.swing.JToggleButton btnBatalBooking;
     private javax.swing.JButton btnBatalBookingRiwayat;
     private javax.swing.JButton btnLogout2;
     private javax.swing.JToggleButton btnProsesBooking;
@@ -1510,7 +1475,6 @@ public class KelolaTransaksi extends javax.swing.JFrame {
     private javax.swing.JButton btnProsesPengembalian;
     private javax.swing.JButton btnTambahKerusakan;
     private javax.swing.JComboBox<String> cmbKondisiKembali;
-    private javax.swing.JButton jButton1;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel10;
     private javax.swing.JLabel jLabel11;
