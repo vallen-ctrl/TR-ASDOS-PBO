@@ -14,11 +14,23 @@ public class DashboardKasir extends javax.swing.JFrame {
 
     /**
      * Creates new form DashboardKasir
-     */
-        public DashboardKasir() {
+     */ 
+    public DashboardKasir() {
         initComponents();
         setLocationRelativeTo(null);
         jButton1.addActionListener(evt -> logout()); // tombol Log Out
+        jButton2.addActionListener(evt -> {
+            KelolaKendaraan next = new KelolaKendaraan();
+            next.setSize(this.getSize());
+            next.setLocation(this.getLocation());
+            next.setVisible(true);
+        });
+        jButton3.addActionListener(evt -> {
+            KelolaPelanggan next = new KelolaPelanggan();
+            next.setSize(this.getSize());
+            next.setLocation(this.getLocation());
+            next.setVisible(true);
+        });
     }
 
     public DashboardKasir(String namaLengkap) {

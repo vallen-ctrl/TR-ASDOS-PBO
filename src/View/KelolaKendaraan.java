@@ -137,6 +137,7 @@ public class KelolaKendaraan extends javax.swing.JFrame {
         jButton1.setBackground(new java.awt.Color(255, 255, 255));
         jButton1.setForeground(new java.awt.Color(0, 0, 0));
         jButton1.setText("Kembali");
+        jButton1.addActionListener(this::jButton1ActionPerformed);
 
         jPanel1.setBackground(new java.awt.Color(255, 255, 255));
         jPanel1.setBorder(javax.swing.BorderFactory.createBevelBorder(javax.swing.border.BevelBorder.RAISED));
@@ -196,32 +197,24 @@ public class KelolaKendaraan extends javax.swing.JFrame {
         jButton3.setText("Clear");
         jButton3.addActionListener(this::jButton3ActionPerformed);
 
-        jLabel17.setBackground(null);
         jLabel17.setForeground(new java.awt.Color(0, 0, 0));
         jLabel17.setText("Warna");
 
-        jLabel19.setBackground(null);
         jLabel19.setForeground(new java.awt.Color(0, 0, 0));
         jLabel19.setText("Harga Sewa");
 
-        jLabel20.setBackground(null);
         jLabel20.setForeground(new java.awt.Color(0, 0, 0));
         jLabel20.setText("Persenan Denda");
 
-        jLabel21.setBackground(null);
         jLabel21.setForeground(new java.awt.Color(0, 0, 0));
         jLabel21.setText("Status");
 
-        inputtxtWarna.setBackground(null);
         inputtxtWarna.setForeground(new java.awt.Color(0, 0, 0));
 
-        inputtxtHargaSewa.setBackground(null);
         inputtxtHargaSewa.setForeground(new java.awt.Color(0, 0, 0));
 
-        inputtxtPersenanDenda.setBackground(null);
         inputtxtPersenanDenda.setForeground(new java.awt.Color(0, 0, 0));
 
-        inputtxtStatus.setBackground(null);
         inputtxtStatus.setForeground(new java.awt.Color(0, 0, 0));
 
         jLabel22.setBackground(new java.awt.Color(255, 255, 255));
@@ -239,7 +232,6 @@ public class KelolaKendaraan extends javax.swing.JFrame {
                 .addGap(14, 14, 14)
                 .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
                     .addGroup(jPanel4Layout.createSequentialGroup()
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addComponent(jButton2)
                         .addGap(31, 31, 31)
                         .addComponent(jButton3, javax.swing.GroupLayout.PREFERRED_SIZE, 99, javax.swing.GroupLayout.PREFERRED_SIZE))
@@ -818,7 +810,7 @@ public class KelolaKendaraan extends javax.swing.JFrame {
         jPanel1Layout.setHorizontalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
-                .addComponent(jTabbedPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 1088, Short.MAX_VALUE)
+                .addComponent(jTabbedPane1)
                 .addContainerGap())
         );
         jPanel1Layout.setVerticalGroup(
@@ -887,6 +879,11 @@ public class KelolaKendaraan extends javax.swing.JFrame {
     private void inputdropboxtambahJenisKendaraanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_inputdropboxtambahJenisKendaraanActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_inputdropboxtambahJenisKendaraanActionPerformed
+
+    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
+        // TODO add your handling code here:
+        dispose();
+    }//GEN-LAST:event_jButton1ActionPerformed
 
     /**
      * @param args the command line arguments
