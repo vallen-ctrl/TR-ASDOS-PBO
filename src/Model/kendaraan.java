@@ -10,8 +10,8 @@ import java.util.List;
 public class kendaraan extends model {
 
     private static final String[] COLS = {
-        "plat_nomor", "jenis", "merek", "model", "year",
-        "warna", "harga_sewa", "harga_denda_telat", "status"
+        "plat_nomor", "jenis", "merek", "model", "tahun",
+        "warna", "harga_sewa", "persen_denda_telat", "status"
     };
 
     private static String str(Object o) {
@@ -33,10 +33,10 @@ public class kendaraan extends model {
             rs.getString("jenis"),
             rs.getString("merek"),
             rs.getString("model"),
-            rs.getInt("year"),
+            rs.getInt("tahun"),
             rs.getString("warna"),
             rs.getBigDecimal("harga_sewa"),
-            rs.getBigDecimal("harga_denda_telat"),
+            rs.getBigDecimal("persen_denda_telat"),
             rs.getString("status"),
             ts != null ? ts.toLocalDateTime() : null
         );

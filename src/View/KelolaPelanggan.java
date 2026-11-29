@@ -3,6 +3,10 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
 package View;
+import Model.interfaces.pelangganInterface;
+import Model.pelanggan;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
 
 /**
  *
@@ -15,8 +19,144 @@ public class KelolaPelanggan extends javax.swing.JFrame {
     /**
      * Creates new form KelolaKendaraan
      */
+    private final pelanggan dataPelanggan = new pelanggan();
+    private pelangganInterface pelangganEdit = null;
+
     public KelolaPelanggan() {
         initComponents();
+        pasangAksi();
+        muatTabel();
+    }
+
+    private void pasangAksi() {
+        inputtxtTambahIdPelanggan.setEditable(false); // id otomatis dari database
+
+        // tab: 0 Tambah, 1 Lihat, 2 Edit, 3 Hapus
+        jTabbedPane1.addChangeListener(e -> {
+            int i = jTabbedPane1.getSelectedIndex();
+            if (i == 1 || i == 3) muatTabel();
+        });
+
+        inputtxtEditIdPelanggan.addActionListener(e -> cariUntukEdit()); // Enter
+        jButton4.addActionListener(e -> prosesUbah());
+        jButton5.addActionListener(e -> bersihkanEdit());
+        jButton6.addActionListener(e -> prosesHapus());
+    }
+
+    private void tampilError(Exception e) {
+        String pesan = (e instanceof java.sql.SQLException)
+                ? "Kesalahan database: " + e.getMessage() : e.getMessage();
+        JOptionPane.showMessageDialog(this, pesan, "Gagal", JOptionPane.ERROR_MESSAGE);
+    }
+
+    private String statusDefault(String teks) {
+        String s = teks.trim().toLowerCase();
+        return s.isEmpty() ? "aktif" : s;
+    }
+
+    // ===== LIHAT (dan tabel di tab Hapus) =====
+    private DefaultTableModel buatModelTabel() {
+        return new DefaultTableModel(
+                new String[]{"Id Pelanggan", "Nama", "Nomor KTP", "Nomor HP", "Alamat", "Status"}, 0) {
+            @Override
+            public boolean isCellEditable(int row, int col) {
+                return false;
+            }
+        };
+    }
+
+    private void muatTabel() {
+        DefaultTableModel t1 = buatModelTabel();
+        DefaultTableModel t2 = buatModelTabel();
+        try {
+            for (pelangganInterface p : dataPelanggan.getPelanggan()) {
+                Object[] baris = {p.id_pelanggan, p.nama, p.no_ktp, p.no_hp, p.alamat, p.status};
+                t1.addRow(baris);
+                t2.addRow(baris);
+            }
+        } catch (Exception e) {
+            tampilError(e);
+        }
+        jTable1.setModel(t1);
+        jTable2.setModel(t2);
+    }
+
+    // ===== EDIT =====
+    private void cariUntukEdit() {
+        try {
+            int id = Integer.parseInt(inputtxtEditIdPelanggan.getText().trim());
+            pelangganInterface p = dataPelanggan.getPelangganById(id);
+            if (p == null) {
+                JOptionPane.showMessageDialog(this, "Pelanggan dengan id itu tidak ditemukan");
+                return;
+            }
+            pelangganEdit = p;
+            replaceEditNama.setText(p.nama);
+            replaceEditNomorKTP.setText(p.no_ktp);
+            replaceEditNomorHp.setText(p.no_hp);
+            replaceEditAlamat.setText(p.alamat == null ? "" : p.alamat);
+            replaceEditStatus.setText(p.status);
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "Id pelanggan harus berupa angka",
+                    "Gagal", JOptionPane.ERROR_MESSAGE);
+        } catch (Exception e) {
+            tampilError(e);
+        }
+    }
+
+    private void prosesUbah() {
+        if (pelangganEdit == null) {
+            JOptionPane.showMessageDialog(this,
+                    "Cari pelanggan dulu: isi Id lalu tekan Enter");
+            return;
+        }
+        try {
+            dataPelanggan.ubahPelanggan(
+                    pelangganEdit.id_pelanggan,
+                    replaceEditNama.getText(),
+                    replaceEditNomorKTP.getText(),
+                    pelangganEdit.no_sim,   // form tidak punya field SIM, nilai lama dipertahankan
+                    replaceEditNomorHp.getText(),
+                    replaceEditAlamat.getText(),
+                    statusDefault(replaceEditStatus.getText()));
+            JOptionPane.showMessageDialog(this, "Data pelanggan berhasil diubah");
+            bersihkanEdit();
+            muatTabel();
+        } catch (Exception e) {
+            tampilError(e);
+        }
+    }
+
+    private void bersihkanEdit() {
+        pelangganEdit = null;
+        inputtxtEditIdPelanggan.setText("");
+        replaceEditNama.setText("");
+        replaceEditNomorKTP.setText("");
+        replaceEditNomorHp.setText("");
+        replaceEditAlamat.setText("");
+        replaceEditStatus.setText("");
+    }
+
+    // ===== HAPUS =====
+    private void prosesHapus() {
+        int baris = jTable2.getSelectedRow();
+        if (baris < 0) {
+            JOptionPane.showMessageDialog(this, "Klik dulu pelanggan di tabel yang mau dihapus");
+            return;
+        }
+        int id = Integer.parseInt(String.valueOf(jTable2.getValueAt(baris, 0)));
+        String nama = String.valueOf(jTable2.getValueAt(baris, 1));
+
+        int pilih = JOptionPane.showConfirmDialog(this,
+                "Hapus pelanggan " + nama + "?", "Konfirmasi", JOptionPane.YES_NO_OPTION);
+        if (pilih != JOptionPane.YES_OPTION) return;
+        try {
+            dataPelanggan.hapusPelanggan(id);
+            JOptionPane.showMessageDialog(this, "Pelanggan berhasil dihapus");
+            muatTabel();
+        } catch (Exception e) {
+            tampilError(e);
+        }
     }
 
     /**
@@ -577,14 +717,30 @@ public class KelolaPelanggan extends javax.swing.JFrame {
 
     private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
         // TODO add your handling code here:
-        this.inputtxtTambahIdPelanggan.setText("");
-        this.inputtxtTambahNama.setText("");
-        this.inputtxtTambahNomorKTP.setText("");
-        this.inputtxtTambahNomorHp.setText("");
+        inputtxtTambahIdPelanggan.setText("");
+        inputtxtTambahNama.setText("");
+        inputtxtTambahNomorKTP.setText("");
+        inputtxtTambahNomorHp.setText("");
+        inputtxtTambahAlamat.setText("");
+        inputtxtTambahStatus.setText("");
     }//GEN-LAST:event_jButton3ActionPerformed
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
         // TODO add your handling code here:
+        try {
+            dataPelanggan.tambahPelanggan(
+                    inputtxtTambahNama.getText(),
+                    inputtxtTambahNomorKTP.getText(),
+                    null,   // form tidak punya field No SIM
+                    inputtxtTambahNomorHp.getText(),
+                    inputtxtTambahAlamat.getText(),
+                    statusDefault(inputtxtTambahStatus.getText()));
+            JOptionPane.showMessageDialog(this, "Pelanggan berhasil ditambahkan");
+            jButton3ActionPerformed(null);
+            muatTabel();
+        } catch (Exception e) {
+            tampilError(e);
+        }
     }//GEN-LAST:event_jButton2ActionPerformed
 
     private void inputtxtTambahIdPelangganActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_inputtxtTambahIdPelangganActionPerformed
@@ -597,6 +753,7 @@ public class KelolaPelanggan extends javax.swing.JFrame {
 
     private void jButton7ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton7ActionPerformed
         // TODO add your handling code here:
+        jTable2.clearSelection();
     }//GEN-LAST:event_jButton7ActionPerformed
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
@@ -626,7 +783,7 @@ public class KelolaPelanggan extends javax.swing.JFrame {
         //</editor-fold>
 
         /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new KelolaKendaraan().setVisible(true));
+        java.awt.EventQueue.invokeLater(() -> new KelolaPelanggan().setVisible(true));
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
